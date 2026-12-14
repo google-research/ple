@@ -1,0 +1,9 @@
+[project]
+name = "ple-core"
+version = "0.1.0"
+description = "Shared core of our PLE (Physical-Engineering's Last Exam) harness"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

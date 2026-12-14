@@ -1,0 +1,9 @@
+# Read by the kit and the competition. See kit/README.md "What you submit".
+name: __NAME__                              # 2-39 chars of a-z, 0-9, -
+model_api: google-cloud/gemini-3.8-flash    # TODO(team): pick from docs/models.md; artifacts/ must come from this model
+install: >-
+  uv venv --python 3.12 /opt/harness/venv
+  && uv pip install --python /opt/harness/venv/bin/python -r {src}/requirements.txt
+serve: /opt/harness/venv/bin/python {src}/serve.py
+env:
+  PLE_VERIFY_ROUNDS: "__ROUNDS__"
