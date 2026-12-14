@@ -38,13 +38,14 @@ def free_port() -> int:
     return s.getsockname()[1]
 
 
-def export(entry: pathlib.Path, dest: pathlib.Path, mock: bool) -> None:
+def export(entry: pathlib.Path, dest: pathlib.Path, mock: bool, model_api: str | None = None) -> None:
   shutil.copytree(entry, dest, ignore=shutil.ignore_patterns("__pycache__", "*.pyc", ".venv", "runs"))
+  y = dest / "submission.yaml"
   if mock:
-    y = dest / "submission.yaml"
-    text = re.sub(r"(?m)^model_api:.*$", "model_api: openai-compatible/mock\n"
-                  "model_base_url: https://llm.example.org/v1", y.read_text())
-    y.write_text(text)
+    y.write_text(re.sub(r"(?m)^model_api:.*$", "model_api: openai-compatible/mock\n"
+                        "model_base_url: https://llm.example.org/v1", y.read_text()))
+  elif model_api:  # e.g. gemini/gemini-3.8-flash with your own AI Studio key (local runs only)
+    y.write_text(re.sub(r"(?m)^model_api:.*$", f"model_api: {model_api}", y.read_text()))
   git = ["git", "-C", str(dest)]
   subprocess.run(git + ["init", "-q", "-b", "main"], check=True)
   subprocess.run(git + ["add", "-A"], check=True)
@@ -57,6 +58,8 @@ def main() -> int:
   ap.add_argument("entry", help="team folder, e.g. ple-team-a")
   ap.add_argument("--mock", action="store_true", help="use the local mock model (no key, no cost)")
   ap.add_argument("--env-file", help="MODEL_PROXY_URL / MODEL_PROXY_KEY or your own model's key")
+  ap.add_argument("--model-api", help="override model_api in the copy, e.g. gemini/gemini-3.8-flash "
+                  "(local runs only; the committed submission.yaml is untouched)")
   ap.add_argument("--no-cancel-test", action="store_true")
   ap.add_argument("--keep-copy", action="store_true")
   a, rest = ap.parse_known_args()
@@ -64,7 +67,7 @@ def main() -> int:
   entry = pathlib.Path(a.entry).resolve()
   tmp = pathlib.Path(tempfile.mkdtemp(prefix="ple-check-"))
   copy = tmp / entry.name
-  export(entry, copy, a.mock)
+  export(entry, copy, a.mock, a.model_api)
   cmd = ["uv", "run", "python", "-m", "kit", "check", str(copy)]
   if not a.no_cancel_test:
     cmd.append("--cancel-test")
