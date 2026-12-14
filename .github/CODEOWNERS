@@ -1,0 +1,15 @@
+# Replace each @handle with the owner's GitHub username, then uncomment.
+# * @piyush-handle
+# /ple-core/ple_core/bridge.py           @p1-handle
+# /ple-core/ple_core/model_client.py     @p1-handle
+# /ple-core/ple_core/types.py            @p1-handle
+# /ple-core/ple_core/loop.py             @p2-handle @p10-handle
+# /ple-core/ple_core/readers/            @p3-handle
+# /ple-core/ple_core/playbooks/          @p4-handle
+# /ple-core/eval_tools/                  @p5-handle
+# /ple-core/ple_core/context.py          @p6-handle
+# /ple-core/ple_core/tools/              @p7-handle
+# /ple-core/ple_core/verify/             @p8-handle
+# /ple-core/ple_core/writers/            @p9-handle
+# /ple-core/tests/test_contracts.py      @p1-handle @p2-handle @p10-handle
+# /ple-team-a/                  @p1-handle @p2-handle
