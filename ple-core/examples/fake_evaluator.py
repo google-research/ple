@@ -43,7 +43,8 @@ async def _answer(bridge: LocalBridge, req: dict[str, Any]) -> dict[str, Any]:
 
 
 async def run_task(url: str, root: str, instruction: str, workdir: str = "/app",
-                   timeout_sec: int = 3600, verbose: bool = True) -> dict[str, Any]:
+                   timeout_sec: int = 3600, verbose: bool = True,
+                   cancel_after: float | None = None) -> dict[str, Any]:
   """Runs one task; returns {"final_message", "logs", "usage", "requests", "ended_by"}."""
   bridge = LocalBridge(root, instruction, workdir, verbose=False)
   out: dict[str, Any] = {"final_message": None, "logs": [], "usage": [], "requests": 0, "ended_by": None}
@@ -69,6 +70,18 @@ async def run_task(url: str, root: str, instruction: str, workdir: str = "/app",
     async def reply(req):
       await ws.send(json.dumps(await _answer(bridge, req)))
 
+    async def cancel_later():
+      # Like the evaluator at the time limit: send cancel, then allow 10 s for done.
+      await asyncio.sleep(cancel_after)
+      out["cancelled_at"] = asyncio.get_running_loop().time()
+      await ws.send(json.dumps({"type": "cancel", "reason": "timeout"}))
+      await asyncio.sleep(10)
+      await ws.close()
+
+    if cancel_after is not None:
+      canceller = asyncio.create_task(cancel_later())
+      pending.add(canceller)
+
     async for frame in ws:
       msg = json.loads(frame)
       kind = msg.get("type")
@@ -89,5 +102,8 @@ async def run_task(url: str, root: str, instruction: str, workdir: str = "/app",
       elif kind in ("done", "error"):
         out["ended_by"] = kind
         out["final_message"] = msg.get("final_message") or msg.get("message")
+        out["ended_at"] = asyncio.get_running_loop().time()
         break
+    for t in pending:
+      t.cancel()
   return out

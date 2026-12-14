@@ -76,6 +76,9 @@ class ModelClient:
       max_output_tokens: int | None = None,
       effort: str | None = "default",
       timeout_sec: float = 1800,
+      base_url: str | None = None,
+      api_key: str | None = None,
+      sdk_retries: int = 5,
   ):
     import openai  # imported here so tests without the SDK can still import us
 
@@ -88,7 +91,9 @@ class ModelClient:
     # The SDK reads OPENAI_BASE_URL / OPENAI_API_KEY set by the evaluator.
     # Non-streaming calls can take >15 min at max effort, so the timeout matches
     # the egress proxy's 30-minute idle limit.
-    self.client = openai.AsyncOpenAI(max_retries=5, timeout=timeout_sec)
+    # base_url / api_key are for tests only; in evaluation both come from the env.
+    self.client = openai.AsyncOpenAI(max_retries=sdk_retries, timeout=timeout_sec,
+                                     base_url=base_url, api_key=api_key)
 
   async def chat(
       self,
