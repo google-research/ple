@@ -26,7 +26,7 @@ The core is meant to be **public**, with the link posted on the competition foru
 
 | Part | Owner (team) | Files | Contract (fixed by `tests/test_contracts.py`) |
 |---|---|---|---|
-| P1 Platform | Piyush (A) | `ple_core/bridge.py`, `model_client.py`, `types.py`, `template/serve.py`, `scripts/`, `.github/` | `Bridge` methods · `ModelClient.chat(bridge, messages, tools)` |
+| P1 Platform | Piyush (A) | `ple_core/bridge.py`, `model_client.py`, `types.py`, `template/serve.py`, `scripts/`, `.github/` (repo root) | `Bridge` methods · `ModelClient.chat(bridge, messages, tools)` |
 | P2 Strategy A | Sumit (A) | `template/harness.py` → `ple-team-a/harness.py`, `ple_core/loop.py` | `solve(session) -> str` · `run_loop(...)` |
 | P3 Document readers | Roshni (A) | `ple_core/readers/` | `parse_bytes(name, data)` · `read_doc(bridge, path)` → `Doc` |
 | P4 Playbooks | Sania (A) | `ple_core/playbooks/` | `detect_discipline(text)` · `playbook(discipline)` |
