@@ -27,15 +27,17 @@ The core is meant to be **public**, with the link posted on the competition foru
 | Part | Owner (team) | Files | Contract (fixed by `tests/test_contracts.py`) |
 |---|---|---|---|
 | P1 Platform | Piyush (A) | `ple_core/bridge.py`, `model_client.py`, `types.py`, `template/serve.py`, `scripts/`, `.github/` (repo root) | `Bridge` methods · `ModelClient.chat(bridge, messages, tools)` |
-| P2 Strategy A | Sumit (A) | `template/harness.py` → `ple-team-a/harness.py`, `ple_core/loop.py` | `solve(session) -> str` · `run_loop(...)` |
+| P2 Strategy (Team B) | Sumit (B) | `template/harness.py` → `ple-team-b/harness.py`, `ple_core/loop.py` | `solve(session) -> str` · `run_loop(...)` |
 | P3 Document readers | Roshni (A) | `ple_core/readers/` | `parse_bytes(name, data)` · `read_doc(bridge, path)` → `Doc` |
-| P4 Playbooks | Sania (A) | `ple_core/playbooks/` | `detect_discipline(text)` · `playbook(discipline)` |
+| P4 Playbooks | Sania (B) | `ple_core/playbooks/` | `detect_discipline(text)` · `playbook(discipline)` |
 | P5 Eval tooling | Harshit (A) | `eval_tools/` | `collect.py`, `plots.py`, `failure_labels.csv` |
 | P6 Context & budget | Ishika (B) | `ple_core/context.py` | `Context.add/render/shrink` · `Budget.left/wrap_up` |
 | P7 Engineering tools | Ashmitha (B) | `ple_core/tools/` | `Toolbox.specs` · `Toolbox.call(name, args)` |
-| P8 Verifier | Vansh (B) | `ple_core/verify/` | `extract_checklist(text)` · `verify(bridge, checklist, final)` → `[Issue]` |
+| P8 Verifier | Vansh (A) | `ple_core/verify/` | `extract_checklist(text)` · `verify(bridge, checklist, final)` → `[Issue]` |
 | P9 Deliverable writer | Aalikhya (B) | `ple_core/writers/` | `render(path, md)` · `write(bridge, path, md)` · `final_message(...)` |
-| P10 Strategy B | Gazal (B) | `ple-team-b/harness.py`, `ple_core/loop.py` | `solve(session) -> str` |
+| P10 Strategy (Team A) | Gazal (A) | `ple-team-a/harness.py`, `ple_core/loop.py` | `solve(session) -> str` |
+
+**Team A** = our registered Kaggle team: Piyush, Harshit, Gazal, Roshni, Vansh. **Team B** = Sumit, Sania, Ishika, Ashmitha, Aalikhya. Every part lives in the shared core and is used by both teams; only `harness.py` and the writeup are team-specific.
 
 Every part already has working starter code. Your job is to make your part better, not to start from an empty file. Each module's docstring lists ideas.
 
