@@ -51,10 +51,12 @@ def decide(body):
         return {"content": "no MCP tools offered"}
       return call("mcp_call", {"name": f"apps__{tool_m.group(1)}", "arguments": {}})
     if len(results) == 1:
-      word = results[0].strip().split()[-1] if results[0].strip() else ""
+      # the tool's answer is the first line; the harness may append notes like "[5 minutes left]"
+      lines = [ln.strip() for ln in results[0].splitlines() if ln.strip()]
+      word = lines[0].split()[0] if lines else ""
       return call("write_file", {"path": file_m.group(1), "content": word + "\n"})
     return {"content": "done"}
-  if len(task) > 200:  # a long task: keep working until cancelled
+  if len(task) > 150 or re.search(r"at least \d+ words|several steps", task):  # long: work until cancelled
     return call("bash", {"command": "sleep 20; echo still working"})
   return {"content": "OK"}
 
