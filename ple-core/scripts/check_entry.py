@@ -60,6 +60,9 @@ def main() -> int:
   ap.add_argument("--env-file", help="MODEL_PROXY_URL / MODEL_PROXY_KEY or your own model's key")
   ap.add_argument("--model-api", help="override model_api in the copy, e.g. gemini/gemini-3.8-flash "
                   "(local runs only; the committed submission.yaml is untouched)")
+  ap.add_argument("--eval", metavar="TASKS",
+                  help="run these dev tasks with eval/run.py instead of kit check (comma-separated "
+                  "ids, or 'all'); scores only: the entry's artifacts/ are never touched")
   ap.add_argument("--no-cancel-test", action="store_true")
   ap.add_argument("--keep-copy", action="store_true")
   a, rest = ap.parse_known_args()
@@ -68,9 +71,15 @@ def main() -> int:
   tmp = pathlib.Path(tempfile.mkdtemp(prefix="ple-check-"))
   copy = tmp / entry.name
   export(entry, copy, a.mock, a.model_api)
-  cmd = ["uv", "run", "python", "-m", "kit", "check", str(copy)]
-  if not a.no_cancel_test:
-    cmd.append("--cancel-test")
+  if a.eval:
+    # Scores go to runs/<name>-<time>/ in the repo root (git-ignored).
+    cmd = ["uv", "run", "python", "eval/run.py", str(copy), "--no-export"]
+    if a.eval != "all":
+      cmd += ["--tasks", a.eval]
+  else:
+    cmd = ["uv", "run", "python", "-m", "kit", "check", str(copy)]
+    if not a.no_cancel_test:
+      cmd.append("--cancel-test")
   if a.env_file:
     cmd += ["--env-file", a.env_file]
   env = dict(os.environ)
