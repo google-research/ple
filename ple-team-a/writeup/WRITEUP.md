@@ -1,4 +1,4 @@
-# <Title> — Team <A/B>
+# <Title> — Team A
 
 **Repo:** <GitHub URL> · **Commit:** `<40-char SHA>` · **Model:** `google-cloud/<id>` · **Judge:** <judge model>
 
