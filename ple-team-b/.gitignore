@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+*.env
+.env*
+runs/
+examples/toy_task/run/
+.DS_Store

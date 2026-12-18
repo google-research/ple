@@ -1,0 +1,40 @@
+# Tests for our code (ple-core and the team entries). The kit's own files are not tested here.
+name: core-tests
+on:
+  push:
+    branches: [main]
+    paths: ["ple-core/**", "ple-team-*/**", ".github/workflows/core-tests.yml"]
+  pull_request:
+    paths: ["ple-core/**", "ple-team-*/**", ".github/workflows/core-tests.yml"]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: ple-core
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"   # the same Python the harness gets in evaluation
+          cache: pip
+          cache-dependency-path: ple-core/requirements*.txt
+      - run: pip install -r requirements-dev.txt
+      - name: Unit, contract, protocol and end-to-end tests
+        run: pytest -q
+      - name: Dry run on the core template
+        run: python examples/dry_run.py
+      - name: Dry run on each team entry
+        run: |
+          for team in ../ple-team-*/; do
+            echo "::group::$team"
+            python examples/dry_run.py --repo "$team"
+            echo "::endgroup::"
+          done
+      - name: Team copies of ple_core match the core
+        run: |
+          for team in ../ple-team-*/; do
+            diff -r -x __pycache__ -x CORE_VERSION ple_core "$team/ple_core" \
+              || { echo "::error::$team/ple_core differs from ple-core/ple_core: run scripts/sync_core.py"; exit 1; }
+          done

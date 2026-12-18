@@ -1,0 +1,9 @@
+# Runtime dependencies of the harness (installed into /opt/harness/venv at build time).
+# Keep the total small: the image must stay under 2 GiB and install under 30 min.
+openai==3.26.1
+websockets==15.0.1
+pypdf==7.4.0
+openpyxl==3.1.5
+python-docx==1.2.0
+pint==0.26.2
+reportlab==5.1.3
