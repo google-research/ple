@@ -24,24 +24,28 @@ KEYWORDS: dict[str, tuple[str, ...]] = {
         "beam", "column", "girder", "slab", "seismic", "wind load", "gravity load",
         "moment", "shear", "deflection", "steel", "concrete", "rebar", "connection",
         "asce 7", "aisc", "aci 318", "joist", "truss", "lateral", "diaphragm",
+        "buckling", "reinforcement", "retaining wall", "footing",
     ),
     "civil": (
         "settlement", "bearing capacity", "foundation", "grading", "drainage",
         "site", "geotechnical", "soil", "pile", "excavation", "earthwork",
         "stormwater", "pavement", "temporary works", "sequencing", "cost estimate",
-        "fee", "survey", "retaining",
+        "fee", "survey", "retaining", "slope stability", "topography", "culvert",
+        "utilities",
     ),
     "electrical": (
         "voltage", "current", "ampacity", "cable", "conductor", "feeder",
         "panel", "switchgear", "transformer", "breaker", "nec", "short circuit",
         "load calculation", "kva", "kw", "energization", "grounding", "arc flash",
-        "ups", "generator", "one-line", "single-line",
+        "ups", "generator", "one-line", "single-line", "earthing", "switchboard",
+        "circuit", "single-line diagram",
     ),
     "mechanical": (
         "hvac", "cooling", "chiller", "duct", "pipe", "piping", "pump", "fan",
         "airflow", "cfm", "btu", "refrigerant", "mep", "clash", "tank",
         "corrosion", "fire test", "fire-resistance", "thermal", "heat",
-        "equipment equivalency", "controls", "ashrae",
+        "equipment equivalency", "controls", "ashrae", "ventilation",
+        "refrigeration", "boiler", "cooling tower",
     ),
 }
 
