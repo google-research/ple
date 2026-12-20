@@ -18,16 +18,24 @@ FIELDS = ["label", "run", "model", "task", "score", "status", "kind", "seconds",
 
 def rows_from(path: pathlib.Path, label: str):
   f = path / "results.json" if path.is_dir() else path
+  if not f.is_file():
+    raise FileNotFoundError(f"results.json not found at {f}")
   data = json.loads(f.read_text(encoding="utf-8"))
   model = data.get("model", "")
+  run_name = f.parent.name or path.name
   for t in data.get("tasks", []):
     tok = t.get("tokens") or {}
     yield {
-        "label": label, "run": f.parent.name, "model": model, "task": t.get("id"),
-        "score": t.get("score"), "status": t.get("status"), "kind": t.get("kind"),
-        "seconds": t.get("seconds"),
+        "label": label or data.get("submission", ""),
+        "run": run_name,
+        "model": model,
+        "task": t.get("id", ""),
+        "score": t.get("score", 0.0),
+        "status": t.get("status", ""),
+        "kind": t.get("kind", ""),
+        "seconds": t.get("seconds", ""),
         "input_tokens": tok.get("input", tok.get("input_tokens", "")),
-        "cache_tokens": tok.get("cache", tok.get("cache_read_tokens", "")),
+        "cache_tokens": tok.get("cache", tok.get("cache_read", tok.get("cache_read_tokens", ""))),
         "output_tokens": tok.get("output", tok.get("output_tokens", "")),
     }
 
