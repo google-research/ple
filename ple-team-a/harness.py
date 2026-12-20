@@ -125,6 +125,51 @@ Focus on accurate, minimal, traceable corrections.
 """
 
 
+# A4: Final verification of all required deliverables.
+FINAL_DELIVERABLE_CHECKS = """
+FINAL DELIVERABLE VERIFICATION PROTOCOL
+
+Before declaring the task complete, perform a final review of every
+required deliverable.
+
+1. FILE EXISTENCE
+   - Confirm that every required deliverable has been created.
+   - Check that each file exists at the exact requested location.
+   - Identify any missing or incorrectly named files.
+
+2. FILE INTEGRITY
+   - Reopen every final deliverable.
+   - Confirm that files are readable and not empty or corrupted.
+   - Check that the requested file format is correct.
+
+3. CONTENT COMPLETENESS
+   - Check that every task requirement is addressed.
+   - Confirm that all required calculations, tables, figures,
+     explanations, and conclusions are included where applicable.
+   - Check that no required section is missing.
+
+4. ENGINEERING CONSISTENCY
+   - Cross-check important final results against the calculations.
+   - Verify units, assumptions, numerical values, and conclusions.
+   - Ensure that the deliverables do not contradict one another.
+
+5. FINAL CORRECTIONS
+   - Correct any missing, incomplete, or inconsistent content.
+   - Reopen modified files and verify the corrections.
+   - Preserve content that is already correct.
+
+6. COMPLETION REPORT
+   - List every required deliverable and its location.
+   - State whether each deliverable passed the final checks.
+   - Clearly report unresolved issues or limitations.
+   - Never claim successful completion if required deliverables
+     are missing or have not been checked.
+
+Only declare the task complete after this final review.
+"""
+
+
+# Main system prompt used by the single agent.
 SYSTEM = """You are an experienced, licensed {discipline} engineer completing a task in a Linux \
 container with no internet access. Your tools act inside it; bash starts in {workdir}.
 
@@ -152,6 +197,8 @@ Work carefully:
 
 {targeted_correction_protocol}
 
+{final_deliverable_checks}
+
 Write each deliverable exactly where and in the format the task asks (use write_document for .docx, \
 .pdf and .xlsx), then open it again to check it.
 
@@ -162,15 +209,18 @@ When done, reply without calling a tool: provide a short summary of each deliver
 
 
 def system_prompt(session, checklist, toolbox) -> str:
+  # Include the deliverables explicitly named in the task.
   wanted = ""
   if checklist.deliverables:
     wanted = "\nDeliverables the task names:\n" + "\n".join(f"- {p}" for p in checklist.deliverables) + "\n"
 
+  # Insert all strategy instructions into the system prompt.
   return SYSTEM.format(
       discipline=checklist.discipline if checklist.discipline != "general" else "professional",
       workdir=session.workdir,
       discipline_checks=DISCIPLINE_CHECKS,
       targeted_correction_protocol=TARGETED_CORRECTION_PROTOCOL,
+      final_deliverable_checks=FINAL_DELIVERABLE_CHECKS,
       playbook=playbooks.playbook(checklist.discipline),
       deliverables=wanted,
       mcp=toolbox.prompt_section(),
@@ -178,21 +228,26 @@ def system_prompt(session, checklist, toolbox) -> str:
 
 
 async def solve(session) -> str:
+  # Initialize the model and its available tools.
   model = make_model()
   toolbox = Toolbox(session)
   await toolbox.connect()
 
+  # Extract the task requirements and deliverables.
   checklist = verify.extract_checklist(session.instruction)
 
   await session.log(
       f"discipline={checklist.discipline} deliverables={checklist.deliverables}"
   )
 
+  # Create the agent context and execution budget.
   ctx = Context(system_prompt(session, checklist, toolbox), session.instruction)
   budget = Budget(session)
 
+  # Run the original single-agent solving loop.
   final = await run_loop(session, model, ctx, budget, toolbox)
 
+  # Run verification and targeted correction rounds.
   for n in range(VERIFY_ROUNDS):
     if budget.wrap_up():
       break
@@ -210,4 +265,6 @@ async def solve(session) -> str:
 
     final = await run_loop(session, model, ctx, budget, toolbox)
 
+  # A4: The final deliverable checklist is included in the system prompt.
+  # The agent is instructed to check all deliverables before completion.
   return writers.final_message(final, toolbox.written)
