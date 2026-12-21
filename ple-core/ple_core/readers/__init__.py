@@ -952,7 +952,28 @@ def parse_bytes(name: str, data: bytes, pages: str | None = None) -> Doc:
   return Doc(name, "binary", "", note=f"binary file, {len(data)} bytes; no reader for {ext or 'this type'}")
 
 
-async def read_doc(bridge: Any, path: str, pages: str | None = None) -> Doc:
-  """Reads `path` from the task container and parses it."""
-  data = await bridge.read_file(path)
-  return parse_bytes(path, data, pages)
+async def read_doc(
+    bridge: Any,
+    path: str,
+    pages: str | None = None,
+) -> Doc:
+    """Read a task file and parse its contents."""
+
+    ext = pathlib.PurePosixPath(path).suffix.lower()
+
+    if ext == ".ifc":
+
+        from ple_core.readers.large_ifc import (
+            read_ifc_bytes,
+        )
+
+        data = await read_ifc_bytes(
+            bridge,
+            path,
+        )
+
+    else:
+
+        data = await bridge.read_file(path)
+
+    return parse_bytes(path, data, pages)

@@ -8,7 +8,7 @@ from collections import Counter
 from ple_core.types import Doc
 
 
-MAX_INPUT_BYTES = 10_000_000
+MAX_INPUT_BYTES = 40_000_000
 MAX_OBJECTS = 5_000
 MAX_PROPERTIES = 50_000
 MAX_RELATIONSHIPS = 20_000
