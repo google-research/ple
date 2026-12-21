@@ -23,3 +23,6 @@ xlrd==2.0.2
 # P3 - PDF table extraction and page rendering
 pdfplumber==0.11.11
 pypdfium2==5.15.2
+
+# P3 - IFC / BIM parsing
+ifcopenshell==0.8.5

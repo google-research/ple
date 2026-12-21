@@ -59,6 +59,12 @@ def to_ifc(md: str, existing_bytes: bytes | None = None) -> bytes:
 
     if existing_bytes:
       model = ifcopenshell.file.from_string(existing_bytes.decode("utf-8", errors="replace"))
+      if spec.get("project_name"):
+
+        projects = model.by_type("IfcProject")
+
+        if projects:
+            projects[0].Name = project_name
       storeys = model.by_type("IfcBuildingStorey")
       storey = storeys[0] if storeys else ifcopenshell.api.run(
           "root.create_entity", model, ifc_class="IfcBuildingStorey", name=storey_name

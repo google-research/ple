@@ -913,6 +913,10 @@ def parse_bytes(name: str, data: bytes, pages: str | None = None) -> Doc:
         from ple_core.readers.fcstd_reader import parse_fcstd
 
         return parse_fcstd(name, data)
+    if ext == ".ifc":
+        from ple_core.readers.ifc_reader import parse_ifc
+
+        return parse_ifc(name, data)
     if ext == ".docx":
       return _docx(name, data)
     if ext == ".csv":
