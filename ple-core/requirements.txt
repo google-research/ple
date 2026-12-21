@@ -7,3 +7,19 @@ openpyxl==3.1.5
 python-docx==1.2.0
 pint==0.26.2
 reportlab==5.1.3
+
+# P3 - OCR and image processing
+rapidocr==3.10.1
+onnxruntime==1.32.0
+numpy==2.5.5
+Pillow==13.0.0
+
+# P3 - Engineering CAD document parsing
+ezdxf==1.4.5
+
+# P3 - xls File Parsing
+xlrd==2.0.2
+
+# P3 - PDF table extraction and page rendering
+pdfplumber==0.11.11
+pypdfium2==5.15.2
