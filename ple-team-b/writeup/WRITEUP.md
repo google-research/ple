@@ -41,4 +41,20 @@ Ultimately, the agent provides a repeatable, tool-assisted workflow that can red
 
 ## Efficiency + Fig 2 (~300 words) — owner: Ishika (P6)
 
+In baseline runs, a single task burned roughly 4M input tokens. The starter `ple_core/context.py` caused much of that waste: once history passed `SOFT_LIMIT_CHARS`, it kept only the front of older tool outputs. That cut off Python tracebacks, final numbers, and summary tables sitting at the end. The agent forgot units, values, and file paths, so it kept re-reading the same large PDFs and spreadsheets.
+
+Our P6 upgrade in `ple_core/context.py` fixes this in four ways without breaking existing callers:
+
+1. **Pinned engineering memory:** `set_pinned()` and `pin_note()` keep key facts—file lists, deliverable paths, hard constraints, verified numbers, and the plan—inside the system prompt (index `0`). Neither `render()` nor `shrink()` drops them, and `len(render()) == len(messages)` holds.
+2. **Cache-friendly head+tail compaction:** Below `SOFT_LIMIT_CHARS`, `render()` leaves old messages untouched so Claude and Gemini prompt caches stay warm. Above it, the newest 12 tool results stay verbatim, duplicate older outputs (even with different trailing time notes) collapse to a one-line link to the latest copy, and other long outputs keep their first 60% and last 40%.
+3. **Pairing-safe emergency shrink:** On `ContextFull` (HTTP 400), `shrink()` collapses duplicates first and compacts results step by step without breaking `tool_calls` / `tool_call_id` pairs.
+4. **Phase budgets and stall nudges:** `Budget.sub_budget()` slices time and turns across Planner, Executor, Reviewer, and Fix under the 6-hour clock. `record_usage()` totals tokens across phases, `note()` flags low turns, and `record_call()` nudges the agent after 3 identical failing calls.
+
+![Fig 2: Mean dev score vs. tokens per task](fig2_score_vs_cost.png)
+*Fig 2: Mean dev score vs. tokens per task (`[TBD: insert plot after VM evals]`). Baseline vs. P6 (8-task subset): `[TBD: score, tokens/task, min/task]`.*
+
 ## Judge and limitations (~150 words) — owner: Ishika (P6)
+
+PLE grades deliverables from `0` to `1` across three modes: deterministic programmatic checks (`checks`), an LLM rubric judge (`rubric`), or both (`checks-judge`). To keep comparisons fair, Team B uses one fixed judge model (`[TBD: judge model]`), the same task subset, and the same `ple-core` commit across every ablation row.
+
+Several practical limits still apply. Open-ended rubric scores can shift slightly between judge runs, so small differences on an 8-task subset should be treated carefully until confirmed on all 29 dev tasks. Inside the sandbox (2 CPUs, 4 GB RAM, no internet), the agent also cannot open commercial CAD or FEA software. Context compaction involves a real trade-off too: after `ContextFull`, very large spreadsheets or PDFs may still need a targeted re-read for omitted middle rows. Finally, our automated checks confirm files, units, and sanity bounds—they do not replace a licensed engineer's review or stamp.
