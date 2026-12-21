@@ -260,4 +260,3 @@ official kit build, and offline harness validation.
 
 The isolated P3 build is not a substitute for validating
 the final combined Team A and Team B submissions.
-
