@@ -619,7 +619,9 @@ class ImageNotBuilt(TasksError):
     self.reason = reason
 
 
-def tree_sha256(folder: pathlib.Path) -> str:
+def tree_sha256(
+    folder: pathlib.Path, *, include_file_modes: bool = False
+) -> str:
   """Computes the SHA-256 digest of all regular files in a task folder.
 
   Hashes a sorted manifest of `<file_sha256>  <relative_posix_path>` lines,
@@ -628,6 +630,8 @@ def tree_sha256(folder: pathlib.Path) -> str:
 
   Args:
     folder: Path to the task directory.
+    include_file_modes: Include permission bits for Docker image caching.
+      Leave disabled for release manifests.
 
   Returns:
     The hexadecimal SHA-256 digest of the folder's file listing.
@@ -637,12 +641,15 @@ def tree_sha256(folder: pathlib.Path) -> str:
       for p in folder.rglob("*")
       if p.is_file() and not p.is_symlink()
   )
-  listing = "".join(
-      f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {rel}\n"
-      for rel, p in files
-      if "__pycache__" not in rel.split("/")
-  )
-  return hashlib.sha256(listing.encode()).hexdigest()
+  digest = hashlib.sha256()
+  for rel, p in files:
+    if "__pycache__" in rel.split("/"):
+      continue
+    if include_file_modes:
+      digest.update(f"{stat.S_IMODE(p.stat().st_mode):04o} ".encode())
+    file_hash = hashlib.sha256(p.read_bytes()).hexdigest()
+    digest.update(f"{file_hash}  {rel}\n".encode())
+  return digest.hexdigest()
 
 
 def has_link(folder: pathlib.Path) -> bool:
@@ -1170,8 +1177,8 @@ LOCAL_BUILD_SEC = 3600
 def task_image(task: pathlib.Path) -> str:
   """Builds the task's Docker image once and returns its tag.
 
-  Builds `task/environment/` tagged by its content hash and reuses the image
-  while the directory is unchanged. Tasks with `verifier_image = "task"` in
+  Builds `task/environment/` tagged by file contents and modes. Reuses
+  the image while both are unchanged. Tasks with `verifier_image = "task"` in
   `task.toml` `[metadata]` build their verifier image from this base tag. A
   per-tag file lock serializes concurrent builds across processes without
   counting wait time against the build timeout.
@@ -1186,7 +1193,8 @@ def task_image(task: pathlib.Path) -> str:
     ImageNotBuilt: If the image build fails or times out.
   """
   env_dir = task / "environment"
-  tag = f"plebench-task-{task.name}:{tree_sha256(env_dir)[:20]}"
+  digest = tree_sha256(env_dir, include_file_modes=True)
+  tag = f"plebench-task-{task.name}:{digest[:20]}"
   with build.locked(
       stack.cache_root() / "task-images" / tag.replace(":", "-"),
       f"building {task.name}'s image",
