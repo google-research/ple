@@ -96,7 +96,7 @@ usable artifacts scores `0`.
 The harness build strips `artifacts/` (and every fallback folder name listed
 below) from `/opt/harness`, so do not put harness code in folders with those
 names. A harness that reads its own artifacts at build or run time (from disk,
-git history, or the network) breaks the fair-play rules.
+git history, or the network) breaks the [competition rules](https://www.kaggle.com/competitions/physical-engineerings-last-exam).
 
 ## Limits
 

@@ -39,9 +39,10 @@ limit (waiting `60s * attempt`), `serve.py` resumes the conversation with
 ## Configuration
 
 Set `AGY_EFFORT` under `env:` in `submission.yaml` to control reasoning effort:
-`low`, `medium`, or `high` (the default, Gemini's highest), for the models in
-`agy`'s own list; a custom model (`-byom`) gets `agy`'s dynamic thinking budget
-instead. Because `agy` uses
+`low`, `medium`, or `high` (the default), for the models in `agy`'s own list.
+Pinned `agy` 1.4.10's `-byom` path for custom models does not support `xhigh`
+and sends a dynamic thinking budget that Gemini 4 Carbon, Gemini 4 Neon,
+Gemini 4 Hydrogen, and Gemini Helium reject with HTTP `400`. Because `agy` uses
 the native Gemini API, this sample only works with Gemini models.
 
 You can switch `model_api` to `google-cloud/gemini-4-argon` or

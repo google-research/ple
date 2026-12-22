@@ -82,7 +82,7 @@ Optional settings under `env:` in `submission.yaml`:
 |---|---|---|
 | `MAX_OUTPUT_TOKENS` | `32000` | Max completion tokens per call (lowered automatically if the endpoint enforces a smaller cap). For GPT 6 Astra in a local run, whose reasoning counts toward it, set its maximum, `128000` |
 | `COMPACT_AT_TOKENS` | `150000` | Prompt token threshold that triggers context compaction (this sample sets `90000` for gpt-oss's 131,072-token window; raise it when you switch to a model with a larger one) |
-| `REASONING_EFFORT` | the model's highest | Reasoning level sent with each call: `max` for Claude, GLM, GPT-6 and DeepSeek-V4, `high` for the others |
+| `REASONING_EFFORT` | `max` or `high` | Reasoning level sent with each call. Defaults to `max` for Claude, GLM, GPT-6, and DeepSeek-V4, and `high` for the others. Set `xhigh` for Gemini 4 Neon, Gemini 4 Hydrogen, or Gemini Helium |
 
 ## Debugging on your host
 

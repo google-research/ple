@@ -40,10 +40,11 @@ otherwise treats as a third-party endpoint:
 
 `serve.py` also sets a 1-hour request timeout and a 30-minute stream-idle
 timeout in `config.yaml` and the `HERMES_*_TIMEOUT` environment variables so
-long max-effort reasoning pauses are not cut short. It requests each model's
-highest reasoning effort (`max` for Claude and GLM 5.2, and `high` for other
-models; the model proxy strips `reasoning_effort` for models that do not
-support it).
+long max-effort reasoning pauses are not cut short. By default, it requests
+`max` reasoning effort for Claude and GLM 5.2, and `high` for other models. Set
+`REASONING_EFFORT: "xhigh"` under `env:` in `submission.yaml` for Gemini 4
+Neon, Gemini 4 Hydrogen, or Gemini Helium. The model proxy strips
+`reasoning_effort` for models that do not support it.
 
 | File | Purpose |
 |---|---|

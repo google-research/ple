@@ -11,7 +11,7 @@ For local runs only, `model_api` can also name a model of your own
 
 ## Google-sponsored models (`google-cloud/<id>`)
 
-Entries can use these eleven models:
+Entries can use these twelve models:
 
 | `model_api` | Model | Supported APIs |
 |---|---|---|
@@ -19,6 +19,7 @@ Entries can use these eleven models:
 | `google-cloud/gemini-4-carbon` | Gemini 4 Carbon | OpenAI Chat Completions, Gemini API |
 | `google-cloud/gemini-4-neon` | Gemini 4 Neon | OpenAI Chat Completions, Gemini API |
 | `google-cloud/gemini-4-hydrogen` | Gemini 4 Hydrogen | OpenAI Chat Completions, Gemini API |
+| `google-cloud/gemini-helium` | Gemini Helium | OpenAI Chat Completions, Gemini API |
 | `google-cloud/gemini-3.8-flash` | Gemini 3.8 Flash | OpenAI Chat Completions, Gemini API |
 | `google-cloud/gemini-3.1-pro-preview` | Gemini 3.1 Pro (preview) | OpenAI Chat Completions, Gemini API |
 | `google-cloud/claude-opus-5-5` | Claude Opus 5.5 | OpenAI Chat Completions, Anthropic Messages |
@@ -27,7 +28,7 @@ Entries can use these eleven models:
 | `google-cloud/gemma-4-26b` | Gemma 4 26B A4B | OpenAI Chat Completions |
 | `google-cloud/llama-4-maverick` | Llama 4 Maverick 17B 128E | OpenAI Chat Completions |
 
-All eleven support tool calling, with or without streaming. Run
+All twelve support tool calling, with or without streaming. Run
 `uv run python -m kit models` to print this list.
 
 ### Running google-cloud models on your machine
@@ -67,7 +68,7 @@ cover.
 
 Call only the model you declared. In evaluation, the key works for that model
 alone, and requests for any other model get `403`. Locally, the kit passes your
-proxy's URL and `MODEL_PROXY_KEY`, and the proxy serves all eleven models.
+proxy's URL and `MODEL_PROXY_KEY`, and the proxy serves all twelve models.
 
 `OPENAI_BASE_URL` and `OPENAI_API_KEY` always match `MODEL_BASE_URL` and
 `MODEL_API_KEY`, so the OpenAI SDK needs no arguments:
@@ -155,29 +156,37 @@ is a complete entry configured this way.
   connections, mid-stream error events, and streams that end without a finish
   reason, and discard any partial response so the model never sees an incomplete
   turn in its conversation history.
-- When you call a Google-sponsored model without specifying a reasoning level,
-  the model gateway and `kit/model_proxy` default to the model's highest
-  setting: `max` for Claude and GLM, and `high` for Gemini and gpt-oss. Pass
-  `reasoning_effort` (or `thinking`) explicitly to use a lower
-  level. LLM judge calls are the one exception: they run at the model's standard
-  default (via `<model>-judge` on `kit/model_proxy`). If Claude Opus 5.5 refuses
-  a judge request, the model gateway and `kit/model_proxy` send it once to
-  Claude Opus 5; harness requests are never re-sent.
-- Gemini 4 Argon takes a thinking level of `low`, `medium`, or `high` (via
-  `reasoning_effort`, or `thinkingConfig.thinkingLevel` in the Gemini API) and
-  returns `400` if you pass a token budget (`thinkingBudget`, even `0`). Use
-  `high` for maximum reasoning (the Gemini API also accepts `MAX`, but Argon
-  reasons less at `MAX` than at `high`). In OpenAI Chat Completions, a
-  `thinking` budget is ignored and Argon falls back to `medium`. Argon supports
-  up to 65,536 output tokens within a 1,048,576-token context window shared
-  across input, thinking, and output.
+- On Chat Completions, Anthropic Messages, and the Gemini API, when you call a
+  Google-sponsored model without a reasoning level, the model gateway and
+  `kit/model_proxy` default to the model's highest setting: `max` for Claude
+  and GLM, `xhigh` (`XHIGH` on the Gemini API) for Gemini 4 Neon, Gemini 4
+  Hydrogen, and Gemini Helium, and `high` for the other Gemini models and
+  gpt-oss. Pass `reasoning_effort`, `thinking`, or
+  `thinkingConfig.thinkingLevel` to use a lower level. LLM judge calls are the
+  one exception: they run at the model's standard default (via `<model>-judge`
+  on `kit/model_proxy`). If Claude Opus 5.5 refuses a judge request, the model
+  gateway and `kit/model_proxy` send it once to Claude Opus 5; harness requests
+  are never re-sent.
+- The Gemini 4 models and Gemini Helium take a thinking level through
+  `reasoning_effort` or, in the Gemini API, `thinkingConfig.thinkingLevel`.
+  Gemini 4 Argon and Carbon accept `low`, `medium`, and `high`. Gemini 4 Neon
+  and Hydrogen accept `low`, `medium`, `high`, and `xhigh`. Gemini Helium
+  accepts `minimal`, `low`, `medium`, `high`, and `xhigh`. All five reject a
+  token budget (`thinkingBudget`, even `0`) with `400`. On Chat Completions,
+  `kit/model_proxy` maps `max` to `xhigh` for Neon, Hydrogen, and Helium, and
+  maps `max` and `xhigh` to `high` for Argon and Carbon. On the Gemini API,
+  Argon also accepts `MAX`, but Argon reasons less at `MAX` than at `high`. In
+  Chat Completions, a `thinking` budget is ignored, and the model falls back to
+  its default level. Each of the five models supports up to 65,536 output
+  tokens per standard request (32,768 when non-streaming for Argon and Carbon)
+  within a 1,048,576-token shared context window.
 - Claude Opus 5.5 returns `400` if you set `temperature`, `top_p`, `top_k`, a
   thinking budget (`budget_tokens`), `thinking: {"type": "disabled"}`, or a
   forced tool choice (`tool_choice: "required"` or a named function; `any` or
   `tool` in Anthropic Messages). Use `auto` or `none`, and set `max_tokens`
   generously (`32000` is a good default).
 - Track the remaining time in `limits.agent_timeout_sec` and finish your model calls before it runs out.
-- Provider-hosted tools are not allowed ([Fair play](rules.md#fair-play)). For
+- Provider-hosted tools are not allowed ([competition rules](https://www.kaggle.com/competitions/physical-engineerings-last-exam)). For
   `google-cloud` models, both the model gateway and `kit/model_proxy` reject
   requests that enable them with HTTP `400`: Gemini Google Search, URL context,
   and code execution; Claude web search, web fetch, and code execution; and

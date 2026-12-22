@@ -13,7 +13,7 @@ mechanical engineering. Each task runs in an isolated container and asks for a
 project deliverable—a calculation package, design review, drawing, or technical
 memo—graded from `0` to `1` by automated checks, an LLM rubric judge, or both.
 
-In the [PLE competition](https://ple-bench.com), an entry is a GitHub commit containing your **harness** (the server that drives a model through each task), the Google-sponsored **model** it calls, and the **`artifacts/`** it produced on the **29 public dev tasks** ([dataset](https://huggingface.co/datasets/google/physical-engineerings-last-exam)). How to submit entries, and how they will be evaluated and ranked on the **56 hidden test tasks**, will be announced on the [competition site](https://ple-bench.com), which also hosts the benchmark leaderboard ([rules and scoring](docs/rules.md)).
+In the [PLE competition](https://www.kaggle.com/competitions/physical-engineerings-last-exam), an entry is a GitHub commit containing your **harness** (the server that drives a model through each task), the Google-sponsored **model** it calls, and the **`artifacts/`** it produced on the **29 public dev tasks** ([dataset](https://huggingface.co/datasets/google/physical-engineerings-last-exam)). See the [Kaggle competition page](https://www.kaggle.com/competitions/physical-engineerings-last-exam) for rules, submission instructions, and evaluation and ranking on the **56 hidden test tasks**. The [PLE-Bench website](https://ple-bench.com) hosts the benchmark leaderboard, and [`docs/rules.md`](docs/rules.md) documents task scoring.
 
 ## Quick start
 
@@ -57,7 +57,7 @@ list of dev tasks.
    ```bash
    uv run python -m kit check ../my-harness
    ```
-3. **Push the commit to a GitHub repository.** Submission details will be announced on the [competition site](https://ple-bench.com).
+3. **Push the commit to a GitHub repository.** Submit it through the [Kaggle competition page](https://www.kaggle.com/competitions/physical-engineerings-last-exam).
 
 ## How an entry runs
 
@@ -74,7 +74,7 @@ For each task (up to 6 hours), the evaluator sends the task prompt over the WebS
 
 ## Models
 
-Set `model_api` in `submission.yaml` to any of the eleven Google-sponsored
+Set `model_api` in `submission.yaml` to any of the twelve Google-sponsored
 `google-cloud/<id>` models. Your harness reads the model's URL and key from
 environment variables, so an entry contains no API keys. To run these models
 locally, use [`kit/model_proxy`](docs/models.md#running-google-cloud-models-on-your-machine).

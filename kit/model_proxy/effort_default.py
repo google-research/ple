@@ -19,15 +19,18 @@ Loaded by `config.yaml` as a LiteLLM callback to match the evaluation server:
 - Chat Completions and Anthropic Messages requests that omit a reasoning level
   (`reasoning_effort`, `thinking`, `output_config`, `reasoning`, or
   `chat_template_kwargs`, either top-level or in `extra_body`) receive the
-  model's highest `reasoning_effort`: `max` for Claude and GLM, and `high` for
-  Gemini and gpt-oss. Models without effort levels (Llama, Gemma) are left
-  unchanged.
+  model's highest `reasoning_effort`: `max` for Claude and GLM, `xhigh` for
+  Gemini 4 Neon, Gemini 4 Hydrogen, and Gemini Helium, and `high` for the other
+  Gemini models and gpt-oss. Models without effort levels (Llama, Gemma) are
+  left unchanged.
 - Gemini API requests (`generateContent`, `streamGenerateContent`) to Gemini 3
-  and later models whose `thinkingConfig` sets neither `thinkingLevel` nor
-  `thinkingBudget` receive `thinkingLevel` `HIGH`.
-- Patches LiteLLM 1.90's Vertex Gemini adapter so Gemini 4+ models accept
-  `reasoning_effort` and `thinking` as thinking levels (`low`, `medium`, `high`)
-  instead of a token budget (which Gemini 4 Argon rejects with HTTP 400).
+  and later models, and Gemini Helium, whose `thinkingConfig` sets neither
+  `thinkingLevel` nor `thinkingBudget` receive the model's highest
+  `thinkingLevel` (`XHIGH` for Gemini 4 Neon, Gemini 4 Hydrogen, and Gemini
+  Helium, and `HIGH` for the others).
+- Patches LiteLLM 1.90's Vertex Gemini adapter so Gemini 4+ and Gemini Helium
+  accept `reasoning_effort` and `thinking` as thinking levels instead of a
+  token budget. Those models reject a token budget with HTTP 400.
 - Judge requests (`<model>-judge`, sent by `eval/run.py`) are routed to
   `<model>` without adding a reasoning level, matching the evaluation server's
   judge keys.
@@ -49,6 +52,9 @@ from litellm.llms.vertex_ai.gemini import vertex_and_google_ai_studio_gemini as 
 HIGHEST = (
     ("claude", "max"),
     ("glm", "max"),
+    ("gemini-4-neon", "xhigh"),
+    ("gemini-4-hydrogen", "xhigh"),
+    ("gemini-helium", "xhigh"),
     ("gemini", "high"),
     ("gpt-oss", "high"),
 )
@@ -72,8 +78,7 @@ CHOSEN = (
     "reasoning",
     "chat_template_kwargs",
 )
-# Gemini 4+ models use thinking levels rather than token budgets
-GEMINI_4 = re.compile(r"gemini-(?:[4-9]|[1-9]\d)")
+GEMINI_THINKING_LEVEL_RE = re.compile(r"gemini-(?:[4-9]|[1-9]\d|helium)")
 # Suffix used by eval/run.py to request a model at its standard default effort
 JUDGE_SUFFIX = "-judge"
 # Provider-side tool parameters, tool types, and Gemini tool keys blocked on
@@ -133,36 +138,50 @@ def takes_level(model: Any) -> bool:
     model: The model name a request asks for.
 
   Returns:
-    True for the Gemini 3 models LiteLLM knows and for Gemini 4 and later.
+    True for the Gemini 3 models LiteLLM knows, Gemini 4 and later, and Gemini
+    Helium.
   """
-  return _takes_level(model) or bool(GEMINI_4.search(str(model or "")))
+  name = str(model or "").lower()
+  return _takes_level(name) or bool(GEMINI_THINKING_LEVEL_RE.search(name))
 
 
 def gemini_level(reasoning_effort: Any, model: Any = None) -> dict[str, Any]:
   """Maps a reasoning effort to the Gemini thinking config LiteLLM sends.
 
-  This is LiteLLM's mapping, except that `medium` stays `medium` on Gemini 4
-  (LiteLLM raises it to `high` for a model it does not know), and `max` and
-  `xhigh` become `high` there: Argon's MAX thinks less than HIGH, and LiteLLM
-  refuses both.
+  This keeps LiteLLM's mapping, with overrides for Gemini 4 and later and
+  Gemini Helium. `medium` stays `medium` instead of rising to `high` for an
+  unknown model. `max` and `xhigh` return `xhigh` when `highest` is `xhigh`,
+  and otherwise become `high` because Argon's MAX reasons less than HIGH and
+  LiteLLM refuses both.
 
   Args:
-    reasoning_effort: The requested effort, such as `low` or `max`.
+    reasoning_effort: The requested effort, such as `low`, `xhigh`, or `max`.
     model: The model name a request asks for.
 
   Returns:
     The thinking config, such as `{"thinkingLevel": "high", ...}`.
   """
-  if GEMINI_4.search(str(model or "")):
+  name = str(model or "").lower()
+  if GEMINI_THINKING_LEVEL_RE.search(name):
     if reasoning_effort in ("max", "xhigh"):
+      if highest(name) == "xhigh":
+        return {"thinkingLevel": "xhigh", "includeThoughts": True}
       reasoning_effort = "high"
     if reasoning_effort == "medium":
       return {"thinkingLevel": "medium", "includeThoughts": True}
+    if (
+        reasoning_effort in ("minimal", "none", "disable")
+        and "gemini-helium" in name
+    ):
+      return {
+          "thinkingLevel": "minimal",
+          "includeThoughts": reasoning_effort == "minimal",
+      }
   return _level(reasoning_effort, model)
 
 
 def supported(self: Any, model: str) -> list[str]:
-  """Returns LiteLLM's supported parameters, with effort for Gemini 4.
+  """Returns supported parameters, with effort for Gemini 4+ and Helium.
 
   Args:
     self: The `VertexGeminiConfig` instance.
@@ -170,10 +189,10 @@ def supported(self: Any, model: str) -> list[str]:
 
   Returns:
     LiteLLM's list, plus `reasoning_effort` and `thinking` for Gemini 4 and
-    later.
+    later and Gemini Helium.
   """
   params = _supported(self, model)
-  if GEMINI_4.search(str(model or "")):
+  if GEMINI_THINKING_LEVEL_RE.search(str(model or "").lower()):
     params += [p for p in ("reasoning_effort", "thinking") if p not in params]
   return params
 
@@ -225,7 +244,7 @@ def with_default(data: dict[str, Any]) -> dict[str, Any]:
 
 
 def native_with_default(data: dict[str, Any]) -> dict[str, Any]:
-  """Adds thinkingLevel HIGH to a Gemini API request that sets no level.
+  """Adds the default thinkingLevel to a Gemini API request that sets none.
 
   A request that sets a level or a budget (in camelCase or snake_case, as the
   REST API takes both) is sent as made, and so is a request to a model that
@@ -235,10 +254,12 @@ def native_with_default(data: dict[str, Any]) -> dict[str, Any]:
     data: The Gemini API request body, which is changed in place.
 
   Returns:
-    `data`, with `generationConfig.thinkingConfig.thinkingLevel` set to HIGH
-    when the request chose none and the model takes levels.
+    `data`, with `generationConfig.thinkingConfig.thinkingLevel` set to the
+    model's highest level in uppercase (`XHIGH` or `HIGH`) when the request
+    chose none and the model takes levels.
   """
-  if not takes_level(str(data.get("model") or "").lower()):
+  model = str(data.get("model") or "").lower()
+  if not takes_level(model):
     return data
   # LiteLLM forwards only generationConfig
   if "generation_config" in data and "generationConfig" not in data:
@@ -264,7 +285,7 @@ def native_with_default(data: dict[str, Any]) -> dict[str, Any]:
     return data
   data["generationConfig"] = {
       **config,
-      tkey: {**thinking, "thinkingLevel": "HIGH"},
+      tkey: {**thinking, "thinkingLevel": (highest(model) or "high").upper()},
   }
   return data
 
@@ -388,8 +409,9 @@ class EffortDefault(custom_logger.CustomLogger):
 
     Returns:
       The request body, with the default reasoning level for model calls:
-      `reasoning_effort` on the chat routes, thinkingLevel HIGH on the Gemini
-      API route. A judge's request (`judged`) gets no level.
+      `reasoning_effort` on the chat routes, and the model's highest
+      `thinkingLevel` (`XHIGH` or `HIGH`) on the Gemini API route. A judge's
+      request (`judged`) gets no level.
 
     Raises:
       fastapi.HTTPException: A 400 naming the provider-run tools a request

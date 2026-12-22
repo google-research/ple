@@ -42,6 +42,6 @@ Because the OpenAI SDK reads `OPENAI_BASE_URL` and `OPENAI_API_KEY` (which the e
   `model_api: gemini/gemini-3.8-flash` and put `GEMINI_API_KEY` in your
   environment or `--env-file`. That entry runs locally only; submit it with a
   `google-cloud/<id>` model.
-- Always generate your `artifacts/` with the same `model_api` you submit.
+- See the [Kaggle competition page](https://www.kaggle.com/competitions/physical-engineerings-last-exam) for rules on generating `artifacts/` with a different model before you submit.
 
 To keep the code minimal, this starter omits task MCP tools (so `kit check` prints a warning at the `mcp` stage), streaming, and compaction into notes (it only cuts old tool results once the context is full). See [`custom-openai`](../custom-openai/) for a full harness with those features, or [`plan-verify`](../plan-verify/) for a multi-role planner/worker/verifier loop built on `minimal`.

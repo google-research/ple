@@ -35,12 +35,16 @@ Update `model_api` in `submission.yaml` to another `google-cloud/<id>` model ([`
 - `hermes-opus` and `pi-opus` also support any model in `docs/models.md` (using the native Anthropic API for Claude models, and `pi-opus` using the native Gemini API for Gemini models).
 - `agy-gemini` only supports Gemini models.
 
-Every sample asks its model for its highest reasoning level: `max` for Claude
-and GLM (in the custom samples also for GPT-6 and DeepSeek-V4), and `high` for
-Gemini and the others (`AGY_EFFORT` in `agy-gemini`, `THINKING` in `pi-opus`,
-`REASONING_EFFORT` under `env:` in the rest).
+By default, the custom samples and `hermes-opus` send `max` for Claude and GLM,
+and `high` for Gemini and the other models. The custom samples also send `max`
+for GPT-6 and DeepSeek-V4. To request `xhigh` on Gemini 4 Neon, Gemini 4
+Hydrogen, or Gemini Helium in the custom samples or `hermes-opus`, set
+`REASONING_EFFORT: "xhigh"` under `env:` in `submission.yaml`. For `pi-opus`
+(`THINKING`) and `agy-gemini` (`AGY_EFFORT`), see the model and effort notes in
+[`pi-opus/README.md`](pi-opus/README.md) and
+[`agy-gemini/README.md`](agy-gemini/README.md).
 
-Always generate your `artifacts/` using the exact `model_api` you submit.
+See the [Kaggle competition page](https://www.kaggle.com/competitions/physical-engineerings-last-exam) for rules on generating `artifacts/` and switching `model_api` before you submit.
 
 ## `taskbridge.py`
 

@@ -4,8 +4,9 @@
 
 ## What you submit
 
-An entry is a single commit of a GitHub repository. How to submit it will be
-announced on the [competition site](https://ple-bench.com).
+An entry is a single commit of a GitHub repository. See the
+[Kaggle competition page](https://www.kaggle.com/competitions/physical-engineerings-last-exam)
+for submission instructions and rules.
 
 At the root of your repository:
 
@@ -162,7 +163,7 @@ uv run python -m kit models                   # list the google-cloud models
 
 ## What kit check does not cover
 
-- Model key scoping: in evaluation, a `google-cloud` entry's key works only for its declared model ([`docs/models.md`](../docs/models.md#what-your-server-receives)), while your local proxy serves all eleven.
+- Model key scoping: in evaluation, a `google-cloud` entry's key works only for its declared model ([`docs/models.md`](../docs/models.md#what-your-server-receives)), while your local proxy serves all twelve.
 - Submodule `.git` directories: the evaluation build checks out each submodule with its `.git` directory (`depth 1`), whereas `kit` stages submodule files without `.git`.
 - Uncached builds: `kit` reuses cached builds when harness files haven't changed, while the evaluation build always starts from scratch. Pin your dependencies, or test once with `--rebuild`.
 - Dev-set grading and concurrency: `kit check` only runs the smoke and MCP tasks. Use `eval/run.py` to run the 29 dev tasks ([`eval/README.md`](../eval/README.md)). In evaluation, your harness may run on many tasks at once, each in its own container.
