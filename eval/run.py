@@ -1846,6 +1846,9 @@ def trials_by_task(
   """
   out = {}
   for p in sorted(job.glob("*/config.json")):
+    # An unfinished trial must not overwrite a completed one for the same task.
+    if not (p.parent / "result.json").is_file():
+      continue
     try:
       out[pathlib.Path(read_json(p)["task"]["path"]).name] = p.parent
     except (Unreadable, KeyError, TypeError) as exc:
@@ -1855,7 +1858,7 @@ def trials_by_task(
             f" {exc if isinstance(exc, Unreadable) else 'no task path'}",
             flush=True,
         )
-  return {k: v for k, v in out.items() if (v / "result.json").is_file()}
+  return out
 
 
 @contextlib.contextmanager
