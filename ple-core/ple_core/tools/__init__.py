@@ -1,3 +1,4 @@
+
 """The tools the model can call (owner: P7).
 
 Contract:
@@ -21,6 +22,8 @@ from typing import Any
 from ple_core import readers, taskbridge, writers
 from ple_core.tools.mcp import MCPTools
 from ple_core.tools.units import convert_units
+from ple_core.tools.python_exec import run_python
+from ple_core.tools.ifc_query import ifc_query
 
 RESULT_CHARS = 20_000  # a longer tool result loses its middle
 
@@ -41,13 +44,40 @@ BASE_TOOLS = [
     tool("write_file", "Create or overwrite a text file (parent folders are created).",
          {"path": "string", "content": "string"}),
     tool("read_document", "Read a PDF, .docx, .xlsx or .csv file as text and tables.",
-         {"path": "string"}, {"pages": {"type": "string", "description": "PDF pages, e.g. '1-3,7'"}}),
+         {"path": "string"}, {"pages": {"type": "string", "description": "PDF pages, e.g. '1-3,7'"} }),
     tool("write_document", "Write a deliverable from Markdown. The format follows the extension: .docx and .pdf "
          "get headings, lists and tables; .xlsx gets one sheet per '## heading' from Markdown tables or CSV "
          "lines ('=' cells become formulas); other extensions get the text as is.",
          {"path": "string", "markdown": "string"}),
     tool("convert_units", "Convert a value between units (pint syntax, e.g. 'kip*ft' to 'kN*m').",
          {"value": "number", "from_unit": "string", "to_unit": "string"}),
+    tool(
+        "run_python",
+        "Execute Python code inside the task container and return its output and exit code.",
+        {"code": "string"},
+        {"timeout_sec": {
+            "type": "integer",
+            "description": "Execution timeout in seconds (default 30, max 600)"
+        }},
+    ),
+    tool(
+        "ifc_query",
+        "Query an IFC STEP building model. Supports summary, count, list, search, and get actions.",
+        {"path": "string"},
+        {
+            "action": {
+                "type": "string",
+                "description": "summary, count, list, search, or get (default summary)"
+            },
+            "ifc_type": {"type": "string"},
+            "name": {"type": "string"},
+            "entity_id": {"type": "integer"},
+            "limit": {
+                "type": "integer",
+                "description": "Maximum results (default 20, max 100)"
+            }
+        },
+    ),
 ]
 
 MCP_TOOLS = [
@@ -120,6 +150,22 @@ class Toolbox:
     if name == "convert_units":
       v = convert_units(a["value"], a["from_unit"], a["to_unit"])
       return f"{a['value']} {a['from_unit']} = {v:.6g} {a['to_unit']}"
+    if name == "run_python":
+      return await run_python(
+          b,
+          a["code"],
+          a.get("timeout_sec", 30),
+      )
+    if name == "ifc_query":
+      return await ifc_query(
+          b,
+          a["path"],
+          a.get("action", "summary"),
+          a.get("ifc_type"),
+          a.get("name"),
+          a.get("entity_id"),
+          a.get("limit", 20),
+      )
     if name == "mcp_find":
       return self.mcp.find(a["query"])
     if name == "mcp_call":
