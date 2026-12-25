@@ -763,8 +763,8 @@ def _finished(cache: pathlib.Path, task: str) -> pathlib.Path:
   return cache / ".finished" / task
 
 
-def _usable(cache: pathlib.Path, task: str) -> bool:
-  """Returns whether `cache` has a complete, symlink-free download of `task`."""
+def _downloaded(cache: pathlib.Path, task: str) -> bool:
+  """Returns whether the download finished and has no symlinks."""
   folder = cache / "tasks" / task
   return (
       _finished(cache, task).is_file()
@@ -773,16 +773,78 @@ def _usable(cache: pathlib.Path, task: str) -> bool:
   )
 
 
-def _newest_download(ids: list[str]) -> pathlib.Path | None:
+def _usable(cache: pathlib.Path, task: str) -> bool:
+  """Checks for a verified download. Older completion markers are empty."""
+  return (
+      _downloaded(cache, task)
+      and _finished(cache, task).read_bytes() == b"paths checked\n"
+  )
+
+
+def _check_download_paths(
+    cache: pathlib.Path, repo: str, ids: list[str]
+) -> None:
+  """Checks the names on disk against the commit's local Hub manifest."""
+  try:
+    # pylint: disable=g-import-not-at-top
+    from huggingface_hub import get_cached_repo_tree
+    from huggingface_hub.errors import CachedRepoTreeNotFoundError
+    # pylint: enable=g-import-not-at-top
+  except ImportError:
+    raise TasksError(
+        "run eval/run.py with `uv run` to install huggingface_hub"
+    ) from None
+  try:
+    tree = get_cached_repo_tree(
+        repo, repo_type="dataset", revision=cache.name, local_dir=cache
+    )
+  except CachedRepoTreeNotFoundError:
+    raise TasksError(
+        f"cannot check task paths without the file list for {cache.name}:"
+        " download a fresh copy or use --tasks-dir"
+    ) from None
+  # A lookup by either spelling can succeed for a single directory entry.
+  # Compare the names returned by the filesystem instead.
+  prefixes = tuple(f"tasks/{t}/" for t in ids)
+  expected = {f.path for f in tree if f.path.startswith(prefixes)}
+  for t in ids:
+    if f"tasks/{t}/task.toml" not in expected:
+      raise TasksError(f"{t}: no task.toml in the file list for {cache.name}")
+  actual = {
+      p.relative_to(cache).as_posix()
+      for t in ids
+      for p in (cache / "tasks" / t).rglob("*")
+      if p.is_file()
+  }
+  missing = expected - actual
+  if missing:
+    raise TasksError(
+        f"{min(missing)!r} is missing under {cache}. Task paths may collide on"
+        " this filesystem. Download the tasks on a case-sensitive volume and"
+        " pass it with --tasks-dir."
+    )
+
+
+def _newest_download(ids: list[str], repo: str) -> pathlib.Path | None:
   """Returns the most recent cached revision directory containing all `ids`."""
   root = stack.cache_root() / TASKS_CACHE
   folders = [
       d
       for d in (root.iterdir() if root.is_dir() else ())
       if HF_REVISION_RE.fullmatch(d.name)
-      and all(_usable(d, t) for t in ids)
   ]
-  return max(folders, key=lambda d: d.stat().st_mtime, default=None)
+  for cache in sorted(folders, key=lambda d: d.stat().st_mtime, reverse=True):
+    stale = [t for t in ids if not _usable(cache, t)]
+    if not stale:
+      return cache
+    # Check older downloads against their local manifest even when offline.
+    if all(_downloaded(cache, t) for t in stale):
+      try:
+        _check_download_paths(cache, repo, stale)
+      except TasksError:
+        continue
+      return cache
+  return None
 
 
 def download_tasks(
@@ -886,7 +948,7 @@ def resolve_tasks(
     try:
       revision = latest_revision(repo, token)
     except HubUnreachable:
-      newest = _newest_download(ids)
+      newest = _newest_download(ids, repo)
       if newest is None:
         raise
       print(
@@ -900,17 +962,20 @@ def resolve_tasks(
   # Serialize downloads so concurrent runs do not delete in-progress folders.
   with build.locked(cache, "downloading the dev set"):
     stale = [t for t in ids if not _usable(cache, t)]
-    if stale:
+    missing = [t for t in stale if not _downloaded(cache, t)]
+    if missing:
       print(
-          f"downloading {len(stale)} dev task(s) from"
+          f"downloading {len(missing)} dev task(s) from"
           f" huggingface.co/datasets/{repo} (commit {revision[:12]}) into"
           f" {cache} ...",
           flush=True,
       )
-      for t in stale:
+      for t in missing:
         _finished(cache, t).unlink(missing_ok=True)
         shutil.rmtree(found[t], ignore_errors=True)
-      download_tasks(repo, revision, stale, cache, token)
+      download_tasks(repo, revision, missing, cache, token)
+    if stale:
+      _check_download_paths(cache, repo, stale)
       for t in stale:
         if not (found[t] / "task.toml").is_file():
           raise TasksError(
@@ -924,7 +989,7 @@ def resolve_tasks(
               " not graded"
           )
         _finished(cache, t).parent.mkdir(parents=True, exist_ok=True)
-        _finished(cache, t).touch()
+        _finished(cache, t).write_bytes(b"paths checked\n")
   return found
 
 
@@ -1247,6 +1312,33 @@ def _built(task: pathlib.Path, env_dir: pathlib.Path, tag: str) -> str:
   return tag
 
 
+def _check_staging_paths(src: pathlib.Path, dest: pathlib.Path) -> None:
+  """Checks that sibling names stay distinct on the run volume."""
+  dest.mkdir(parents=True, exist_ok=True)
+  for folder, dirs, files in os.walk(src):
+    if "__pycache__" in dirs:
+      dirs.remove("__pycache__")
+    names = dirs + [f for f in files if f != "__pycache__"]
+    if len(names) < 2:
+      continue
+    # Skip probes for unambiguous ASCII names. Let the destination decide
+    # suspected case collisions and Unicode equivalences.
+    if (
+        all(n.isascii() for n in names)
+        and len({n.lower() for n in names}) == len(names)
+    ):
+      continue
+    with tempfile.TemporaryDirectory(dir=dest) as probe:
+      for name in names:
+        try:
+          (pathlib.Path(probe) / name).touch(exist_ok=False)
+        except FileExistsError:
+          raise TasksError(
+              f"paths in {folder} collide when staging {name!r} under {dest}."
+              " Choose a case-sensitive volume for --out."
+          ) from None
+
+
 def fresh_copy(src: pathlib.Path, target: pathlib.Path) -> None:
   """Copies `src` to `target` with fresh modification times on all files.
 
@@ -1293,6 +1385,7 @@ def replay_staged(
       if not (task_toml(src).get("verifier") or {}).get("collect"):
         out[t] = src
         continue
+      _check_staging_paths(src, dest)
       target = dest / t
       if target.exists():
         shutil.rmtree(target)
@@ -1346,6 +1439,7 @@ def stage_tasks(
   """
   staged = {}
   for t, src in found.items():
+    _check_staging_paths(src, dest)
     target = dest / t
     if target.exists():
       shutil.rmtree(target)
