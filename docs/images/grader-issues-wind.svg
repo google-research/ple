@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 830 340" width="830" height="340">
+<title>Outward direction of each wall in the shipped and the fixed grader</title>
+<style>text{font:14px Verdana,DejaVu Sans,sans-serif}.h{font-size:16px}.e{text-anchor:end}.m{text-anchor:middle}</style>
+<rect width="830" height="340" fill="#fff"/>
+<defs><g id="p">
+<path d="M70 85H268V129H334V283H70Z" fill="#e8edf3" stroke="#000" stroke-width="2"/>
+<path d="M169 85V53M301 129V97M334 206H366M202 283V315M70 184H38" stroke="#666" stroke-width="2"/>
+<path d="M164 54L169 42L174 54ZM296 98L301 86L306 98ZM365 201L377 206L365 211ZM197 314L202 326L207 314ZM39 179L27 184L39 189Z" fill="#666"/>
+<g fill="#666"><text x="180" y="67">N1</text><text x="312" y="111">N2</text><text x="347" y="194">E</text><text x="213" y="309">S</text><text x="42" y="171">W</text></g>
+<text class="m" x="190" y="210">roof deck</text>
+</g></defs>
+<use href="#p"/><use href="#p" x="420"/>
+<text class="h" x="20" y="24">Shipped: E2 points into the deck</text>
+<text class="h" x="440" y="24">Fixed: E2 points outward</text>
+<path d="M268 84V130M268 107H234" stroke="#c2410c" stroke-width="5"/><path d="M236 99L218 107L236 115Z" fill="#c2410c"/><text x="228" y="137" fill="#c2410c" font-weight="bold">E2</text>
+<path d="M688 84V130M688 107H700" stroke="#1f5fa8" stroke-width="5"/><path d="M698 99L716 107L698 115Z" fill="#1f5fa8"/><text x="696" y="80" fill="#1f5fa8" font-weight="bold">E2</text>
+</svg>
