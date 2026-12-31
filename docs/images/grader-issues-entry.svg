@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 830 320" width="830" height="320">
+<title>Service entry on the drawings and the point that the shipped grader measures from</title>
+<style>text{font:14px Verdana,DejaVu Sans,sans-serif}.h{font-size:16px}.e{text-anchor:end}.m{text-anchor:middle}</style>
+<rect width="830" height="320" fill="#fff"/>
+<text class="h" x="20" y="24">data-hall-mep-routing</text>
+<text class="h" x="430" y="24">data-hall-mep-routing-offset</text>
+<path d="M112 90H382V300H112ZM522 60H708V144H792V300H522Z" fill="#e8edf3" stroke="#000" stroke-width="2"/>
+<path d="M64 201H104M474 175.3H514" stroke="#1f5fa8" stroke-width="5"/><path d="M100 193L118 201L100 209ZM510 167.3L528 175.3L510 183.3Z" fill="#1f5fa8"/>
+<path d="M88 213V266.4M76 266.4H104M498 187.3V250.9M486 250.9H514" stroke="#666"/><path d="M84 217L88 207L92 217ZM84 256.4L88 266.4L92 256.4ZM494 191.3L498 181.3L502 191.3ZM494 240.9L498 250.9L502 240.9Z" fill="#666"/>
+<g fill="#fff" stroke="#c2410c" stroke-width="3"><circle cx="114" cy="266.4" r="6.5"/><circle cx="524" cy="250.9" r="6.5"/></g>
+<g class="e" fill="#666"><text x="76" y="238.7">6.5 m</text><text x="486" y="218.1">7.6 m</text></g>
+<g fill="#1f5fa8"><text x="130" y="197">Service entry on the</text><text x="130" y="215">M-101 and E-101 sheets</text><text x="540" y="171.3">Service entry on the</text><text x="540" y="189.3">M-101 and E-101 sheets</text></g>
+<g fill="#c2410c"><text x="130" y="262.4">Point that the shipped</text><text x="130" y="280.4">grader measures from</text><text x="540" y="246.9">Point that the shipped</text><text x="540" y="264.9">grader measures from</text></g>
+</svg>
