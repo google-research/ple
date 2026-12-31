@@ -180,6 +180,9 @@ read it). Your harness never sees the graders.
   queries through a local relay inside the verifier container that holds the API
   key.
 
+Checks that are known to mark correct work as wrong are listed in
+[`docs/grader-issues.md`](../docs/grader-issues.md).
+
 Verifier containers for `rubric` and `checks-judge` tasks can reach only the
 judge host. `eval/run.py` passes `JUDGE_BASE_URL`, `JUDGE_API_KEY`, and
 `JUDGE_MODEL` through Harbor's environment so the key is never written to files

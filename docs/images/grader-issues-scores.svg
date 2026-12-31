@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 850 420" width="850" height="420">
+<title>Scores of correct test submissions with the shipped and the fixed graders</title>
+<style>text{font:14px Verdana,DejaVu Sans,sans-serif}.h{font-size:16px}.e{text-anchor:end}.m{text-anchor:middle}</style>
+<rect width="850" height="420" fill="#fff"/>
+<text class="h" x="20" y="28">Correct submissions lose points in the shipped graders</text>
+<path d="M350 48V322M444 48V322M538 48V322M632 48V322M726 48V322M820 48V322" stroke="#e3e6ea"/>
+<path d="M338 48V322H832" fill="none" stroke="#000"/>
+<g class="e">
+<text x="326" y="75">Routing: joints overlap by 1 mm</text>
+<text x="326" y="113">Routing: fed from the drawn entry</text>
+<text x="326" y="151">Takeoff: device on the damp edge</text>
+<text x="326" y="189">Seismic diaphragm: full package</text>
+<text x="326" y="227">Wind diaphragm: full package</text>
+<text x="326" y="265">Takeoff: "sum of 84 rows" in the text</text>
+<text x="326" y="303">Routing: roof in another class</text>
+</g>
+<path d="M350 70H820M350 108H820M506.5 146H804.5M516.4 184H757M505.1 222H738.2M700.6 260H805.9M793.2 298H820" stroke="#b8bec6" stroke-width="3"/>
+<g fill="#fff" stroke="#c2410c" stroke-width="3">
+<circle cx="350" cy="70" r="6"/>
+<circle cx="350" cy="108" r="6"/>
+<circle cx="506.5" cy="146" r="6"/>
+<circle cx="516.4" cy="184" r="6"/>
+<circle cx="505.1" cy="222" r="6"/>
+<circle cx="700.6" cy="260" r="6"/>
+<circle cx="793.2" cy="298" r="6"/>
+<circle cx="352" cy="395" r="6"/>
+</g>
+<g fill="#1f5fa8">
+<circle cx="820" cy="70" r="7.5"/>
+<circle cx="820" cy="108" r="7.5"/>
+<circle cx="804.5" cy="146" r="7.5"/>
+<circle cx="757" cy="184" r="7.5"/>
+<circle cx="738.2" cy="222" r="7.5"/>
+<circle cx="805.9" cy="260" r="7.5"/>
+<circle cx="820" cy="298" r="7.5"/>
+<circle cx="532" cy="395" r="7.5"/>
+</g>
+<g class="m">
+<text x="350" y="341">0.0</text>
+<text x="444" y="341">0.2</text>
+<text x="538" y="341">0.4</text>
+<text x="632" y="341">0.6</text>
+<text x="726" y="341">0.8</text>
+<text x="820" y="341">1.0</text>
+<text x="585" y="367">Score of a correct test submission (0 to 1)</text>
+</g>
+<text x="366" y="400">Shipped grader</text>
+<text x="547" y="400">Fixed grader</text>
+</svg>

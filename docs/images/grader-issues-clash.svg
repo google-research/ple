@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430" width="760" height="430">
+<title>Joints reported as a clash against the overlap of the two parts</title>
+<style>text{font:14px Verdana,DejaVu Sans,sans-serif}.h{font-size:16px}.e{text-anchor:end}.m{text-anchor:middle}</style>
+<rect width="760" height="430" fill="#fff"/>
+<defs><pattern id="h" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="#c2410c"/><path d="M0 0V10" stroke="#fff" stroke-width="4"/></pattern></defs>
+<text class="h" x="20" y="28">The shipped grader reports overlaps that the 2 mm limit allows</text>
+<path fill="url(#h)" d="M104 320V313.4H150V320ZM234 320V100H280V320ZM364 320V100H410V320ZM494 320V100H540V320ZM624 320V100H670V320Z"/>
+<path fill="#1f5fa8" d="M540 320V100H586V320ZM670 320V100H716V320Z"/>
+<path d="M90 60V320H740" fill="none" stroke="#000"/>
+<path d="M475 60V320" stroke="#000" stroke-dasharray="6 4"/>
+<g class="e"><text x="80" y="325">0</text><text x="80" y="270">25</text><text x="80" y="215">50</text><text x="80" y="160">75</text><text x="80" y="105">100</text><text x="468" y="78">allowed</text></g>
+<text x="482" y="78">clash</text>
+<g class="m"><text x="150" y="341">0</text><text x="280" y="341">0.5</text><text x="410" y="341">1.5</text><text x="540" y="341">2.5</text><text x="670" y="341">10</text><g fill="#1f5fa8"><text x="173" y="314">0</text><text x="303" y="314">0</text><text x="433" y="314">0</text></g>
+<text x="415" y="367">Overlap of the two parts (mm); the task allows up to 2 mm</text>
+<text transform="translate(34 190)rotate(-90)">Joints reported as a clash (% of 500)</text></g>
+<path fill="url(#h)" d="M230 386h34v14h-34z"/><path fill="#1f5fa8" d="M430 386h34v14h-34z"/>
+<text x="274" y="398">Shipped grader</text>
+<text x="474" y="398">Fixed grader</text>
+</svg>
